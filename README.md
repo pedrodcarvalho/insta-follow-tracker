@@ -1,76 +1,66 @@
-# Instagram Follower Tracker
+# Instagram Follow Tracker
 
-This app is designed to help you track your Instagram followers and following lists. It allows you to find out who you are following that isn't following you back and vice versa.
+This project includes a lightweight script for comparing your Instagram follower and following lists using the JSON files exported from Instagram.
 
-## Features
+## What the v2 script does
 
-- Fetches your followers and following lists from Instagram.
-- Identifies users who:
-  - Are not following you back.
-  - You are not following back.
+The script in [insta-follow-tracker-v2.js](insta-follow-tracker-v2.js) reads:
+
+- `followers_1.json`
+- `following.json`
+
+It then:
+
+- extracts usernames from each export
+- compares the two lists
+- prints the total counts
+- shows who you are following that does not follow you back
+- optionally reveals followers you do not follow back
 
 ## Prerequisites
 
-To use this script, you will need:
+- Node.js installed
+- Instagram account data exported as JSON files
 
-- Node.js installed on your machine.
-- An active internet connection.
-- A valid Instagram account username.
+## How to export your Instagram data
 
-## Installation
+1. Open Instagram on the web or in the app.
+2. Go to your account settings.
+3. Find the option to download your information / data.
+4. Request a data download.
+5. Download the archive and locate the files named:
+   - `followers_1.json`
+   - `following.json`
 
-1. Clone the repository or download the script file.
-2. Open a terminal and navigate to the folder where the script is located.
-3. Install the required dependencies by running:
-
-```bash
-npm install
-```
-
-4. Ensure the script has permissions to run in your terminal.
+Place those files in the same folder as the script.
 
 ## Usage
 
-1. Open the script file and locate the following line:
-
-```javascript
-const targetUsername = 'your_target_username';
-```
-
-2. Replace `'your_target_username'` with the Instagram username you want to track (e.g., `const targetUsername = 'your_username';`).
-
-3. Run the script using Node.js or directly in a web browser (Note: for both methods, you need to be logged into your Instagram account in the browser):
+From the project folder, run:
 
 ```bash
-node insta-follow-tracker.js
+node insta-follow-tracker-v2.js
 ```
 
-4. The script will start by fetching data for the specified user and display the list of users you are following and those following you.
-
-5. It will then filter and show:
-
-   - A list of people who **are not following you back**.
-   - A list of people you **are not following back**.
-
-6. The script will output the number of users you are following that are not following you back and the number of users you have that you are not following back.
+The script will print output similar to:
 
 ```bash
-You are following X users that are not following you back.
-You have Y followers that you are not following back.
+Total Followers: 123
+Total Following: 145
+
+=======================================
+🚨 You are following 12 users who do NOT follow you back:
+=======================================
+user1, user2, user3
 ```
+
+The list of followers you do not follow back is currently commented out in the script, but you can enable it by uncommenting the relevant line.
 
 ## Notes
 
-- The Instagram API used in this script is subject to change. The query hash used for fetching followers and followings might need updating.
-- This script uses public Instagram endpoints, so it's recommended not to abuse it to avoid being rate-limited by Instagram.
-
-## Error Handling
-
-If there are issues fetching data from Instagram or processing it, the script will log an error message in the terminal:
-
-```bash
-Error: <error_message>
-```
+- This version works with Instagram export files instead of scraping Instagram live endpoints.
+- The script expects the JSON files to be named exactly `followers_1.json` and `following.json`.
+- If the folder layout or export format differs, the parser may need to be adjusted.
 
 ## License
 
