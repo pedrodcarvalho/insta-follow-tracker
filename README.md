@@ -54,7 +54,13 @@ Total Following: 145
 user1, user2, user3
 ```
 
-The list of followers you do not follow back is currently commented out in the script, but you can enable it by uncommenting the relevant line.
+By default only the count of followers you do not follow back is shown. To list them too, run:
+
+```bash
+node insta-follow-tracker-v2.js --all
+```
+
+The script looks for the JSON files next to itself, so you can run it from any directory.
 
 ## Notes
 

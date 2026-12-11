@@ -1,54 +1,70 @@
-const fs = require('fs');
+const fs = require('node:fs');
+const path = require('node:path');
 
-try {
+const FOLLOWERS_FILE = path.join(__dirname, 'followers_1.json');
+const FOLLOWING_FILE = path.join(__dirname, 'following.json');
+const SHOW_FANS = process.argv.includes('--all');
+const DIVIDER = '='.repeat(39);
+
+const readJson = (filePath) => JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+
+// followers_1.json is a flat array; the username lives in string_list_data[0].value
+const getFollowers = (data) =>
+  data.map((item) => item.string_list_data?.[0]?.value).filter(Boolean);
+
+// following.json wraps entries in relationships_following; the username is the title
+const getFollowing = (data) =>
+  data.relationships_following.map((item) => item.title).filter(Boolean);
+
+const printSection = (title, users) => {
+  console.log(`\n${DIVIDER}`);
+  console.log(title);
+  console.log(DIVIDER);
+  console.log(users.join(', '));
+};
+
+const main = () => {
   console.log('Loading Instagram data...');
 
-  // Read the JSON files exported from Instagram
-  const followersRaw = fs.readFileSync('./followers_1.json', 'utf-8');
-  const followingRaw = fs.readFileSync('./following.json', 'utf-8');
-
-  const followersData = JSON.parse(followersRaw);
-  const followingData = JSON.parse(followingRaw);
-
-  // Instagram nests the username inside string_list_data[0].value
-  const extractUsernames = (data, isFollowingList = false) => {
-    const list = [];
-    // The following.json wraps data in a relationships_following array
-    const arrayData = isFollowingList ? data.relationships_following : data;
-
-    arrayData.forEach((item) => {
-      const username = isFollowingList
-        ? item.title
-        : item.string_list_data?.[0]?.value;
-
-      if (username) {
-        list.push(username);
-      }
-    });
-    return list;
-  };
-
-  const followers = extractUsernames(followersData, false);
-  const following = extractUsernames(followingData, true);
+  let followers;
+  let following;
+  try {
+    followers = getFollowers(readJson(FOLLOWERS_FILE));
+    following = getFollowing(readJson(FOLLOWING_FILE));
+  } catch (error) {
+    console.error(
+      'Could not load the Instagram export. Make sure followers_1.json and ' +
+        `following.json are in ${__dirname} and are valid exports.`,
+    );
+    console.error(error.message);
+    process.exitCode = 1;
+    return;
+  }
 
   console.log(`Total Followers: ${followers.length}`);
   console.log(`Total Following: ${following.length}`);
 
-  // Find the differences
-  const notFollowingBack = following.filter((user) => !followers.includes(user));
-  const notFollowedBack = followers.filter((user) => !following.includes(user));
+  const followerSet = new Set(followers);
+  const followingSet = new Set(following);
 
-  // Output results
-  console.log('\n=======================================');
-  console.log(`🚨 You are following ${notFollowingBack.length} users who do NOT follow you back:`);
-  console.log('=======================================');
-  console.log(notFollowingBack.join(', ')); // Prints the list of usernames
+  const nonFollowers = following.filter((user) => !followerSet.has(user));
+  const fans = followers.filter((user) => !followingSet.has(user));
 
-  console.log('\n=======================================');
-  console.log(`👻 You have ${notFollowedBack.length} followers that you do NOT follow back:`);
-  console.log('=======================================');
-  // console.log(notFollowedBack.join(', ')); // Uncomment to print this list too
-} catch (error) {
-  console.error("Error reading files. Ensure 'followers_1.json' and 'following.json' are in the same folder as this script.");
-  console.error(error.message);
-}
+  printSection(
+    `🚨 You are following ${nonFollowers.length} users who do NOT follow you back:`,
+    nonFollowers,
+  );
+
+  if (SHOW_FANS) {
+    printSection(
+      `👻 You have ${fans.length} followers that you do NOT follow back:`,
+      fans,
+    );
+  } else {
+    console.log(
+      `\n👻 ${fans.length} followers you do NOT follow back (run with --all to list them).`,
+    );
+  }
+};
+
+main();
